@@ -1,0 +1,217 @@
+# 微信发送消息技能
+# 技能ID: wechat.send_message
+
+skill:
+  # 基础信息
+  name: "微信发送消息"
+  id: "wechat.send_message"
+  version: "1.0.0"
+  description: "发送消息给指定的微信联系人"
+  category: "wechat_control"
+
+  # 技能标签
+  tags:
+    - "微信"
+    - "消息发送"
+    - "自动化"
+    - "PyAutoGUI"
+
+  # 输入参数定义
+  input_parameters:
+    - name: "contact_name"
+      type: "string"
+      description: "联系人微信名称（在微信中显示的名称）"
+      required: true
+      example: "爸爸"
+      validation:
+        min_length: 1
+        max_length: 50
+
+    - name: "message"
+      type: "string"
+      description: "要发送的消息内容"
+      required: true
+      example: "亲爱的爸爸，该吃药了～记得吃二甲双胍一粒哦！"
+      validation:
+        min_length: 1
+        max_length: 1000
+
+    - name: "max_retries"
+      type: "integer"
+      description: "最大重试次数"
+      required: false
+      default: 3
+      example: 3
+      validation:
+        min_value: 1
+        max_value: 10
+
+  # 输出定义
+  output:
+    type: "object"
+    description: "发送结果"
+    structure:
+      success:
+        type: "boolean"
+        description: "是否发送成功"
+      contact_name:
+        type: "string"
+        description: "联系人名称"
+      message:
+        type: "string"
+        description: "发送的消息内容（截短）"
+      retry_count:
+        type: "integer"
+        description: "实际重试次数"
+      timestamp:
+        type: "string"
+        description: "发送时间"
+      error_message:
+        type: "string"
+        description: "错误信息（仅当失败时）"
+    example:
+      success: true
+      contact_name: "爸爸"
+      message: "亲爱的爸爸，该吃药了～记得吃二甲双胍一粒哦！"
+      retry_count: 1
+      timestamp: "2026-03-30 14:30:45"
+      error_message: ""
+
+  # 配置要求
+  configuration:
+    required_files:
+      - "config/config.yaml"
+    required_settings:
+      - "wechat.window_title"
+      - "wechat.search_icon (可选)"
+      - "wechat.chat_input (可选)"
+    environment_variables: []
+
+  # 错误处理
+  error_handling:
+    retry_policy:
+      max_retries: 3
+      retry_delay: 5
+      exponential_backoff: false
+    common_errors:
+      - error_code: "WINDOW_NOT_FOUND"
+        description: "未找到微信窗口"
+        cause: "微信PC客户端未打开或窗口标题不匹配"
+        solution: "确保微信已打开，检查config.yaml中的window_title设置"
+      - error_code: "CONTACT_NOT_FOUND"
+        description: "未找到联系人"
+        cause: "联系人不在微信中或名称不匹配"
+        solution: "检查联系人微信名称是否正确"
+      - error_code: "INPUT_FAILED"
+        description: "消息输入失败"
+        cause: "聊天输入框无法定位或焦点问题"
+        solution: "检查assets/chat_input.png文件或调整输入框位置"
+      - error_code: "SEND_FAILED"
+        description: "消息发送失败"
+        cause: "网络问题或微信客户端异常"
+        solution: "检查网络连接，重启微信客户端"
+
+  # 使用示例
+  examples:
+    - name: "发送吃药提醒"
+      description: "发送吃药提醒给爸爸"
+      input:
+        contact_name: "爸爸"
+        message: "亲爱的爸爸，该吃药了～记得吃二甲双胍一粒哦！"
+        max_retries: 3
+      output:
+        success: true
+        contact_name: "爸爸"
+        message: "亲爱的爸爸，该吃药了～记得吃二甲双胍一粒哦！"
+        retry_count: 1
+        timestamp: "2026-03-30 08:00:15"
+        error_message: ""
+
+    - name: "发送测试消息"
+      description: "发送测试消息给妈妈"
+      input:
+        contact_name: "妈妈"
+        message: "测试消息，现在正在使用微信自动化工具"
+        max_retries: 2
+      output:
+        success: true
+        contact_name: "妈妈"
+        message: "测试消息，现在正在使用微信自动化工具"
+        retry_count: 0
+        timestamp: "2026-03-30 14:25:30"
+        error_message: ""
+
+  # 技能实现
+  implementation:
+    entry_point: "core.wechat_controller.WeChatController.send_message"
+    file_path: "core/wechat_controller.py"
+    class_name: "WeChatController"
+    method_name: "send_message"
+    method_signature: "send_message(contact_name: str, message: str, max_retries: Optional[int] = None) -> bool"
+
+    # 内部工作流程
+    workflow:
+      - step: 1
+        action: "激活微信窗口"
+        description: "查找并激活微信PC客户端窗口"
+      - step: 2
+        action: "搜索联系人"
+        description: "在微信中搜索指定联系人并打开聊天窗口"
+      - step: 3
+        action: "输入消息"
+        description: "在聊天输入框中输入消息内容"
+      - step: 4
+        action: "发送消息"
+        description: "按Enter键发送消息"
+      - step: 5
+        action: "验证发送"
+        description: "等待并验证消息是否发送成功"
+
+    # 性能指标
+    performance:
+      estimated_time: "8-15秒"
+      success_rate: ">95% (当微信正常运行)"
+      retry_rate: "约10%"
+      dependencies: ["微信PC客户端", "网络连接"]
+
+  # 测试用例
+  test_cases:
+    - name: "正常发送测试"
+      input:
+        contact_name: "测试联系人"
+        message: "测试消息"
+      expected_output:
+        success: true
+      prerequisites:
+        - "微信已打开并登录"
+        - "测试联系人存在"
+        - "网络连接正常"
+
+    - name: "重试测试"
+      input:
+        contact_name: "测试联系人"
+        message: "测试消息"
+        max_retries: 2
+      expected_output:
+        success: true
+        retry_count: 1
+      prerequisites:
+        - "首次发送故意失败"
+
+  # 技能依赖
+  dependencies:
+    python_packages:
+      - "pyautogui>=0.9.53"
+      - "pyperclip>=1.8.2"
+      - "pygetwindow>=0.0.1"
+    system_requirements:
+      - "Windows操作系统"
+      - "微信PC客户端已安装"
+      - "屏幕分辨率至少1024x768"
+
+  # 技能版本历史
+  version_history:
+    - version: "1.0.0"
+      date: "2026-03-30"
+      changes: "初始版本"
+      author: "微信提醒项目团队"

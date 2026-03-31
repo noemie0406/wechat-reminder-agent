@@ -1,0 +1,186 @@
+# 微信连接测试技能
+# 技能ID: wechat.test_connection
+
+skill:
+  # 基础信息
+  name: "微信连接测试"
+  id: "wechat.test_connection"
+  version: "1.0.0"
+  description: "测试微信PC客户端连接状态，验证自动化环境是否正常"
+  category: "wechat_control"
+
+  # 技能标签
+  tags:
+    - "微信"
+    - "连接测试"
+    - "环境验证"
+    - "PyAutoGUI"
+
+  # 输入参数定义
+  input_parameters:
+    - name: "test_contact"
+      type: "string"
+      description: "测试联系人名称（可选）"
+      required: false
+      default: "测试"
+      example: "测试"
+      validation:
+        min_length: 1
+        max_length: 50
+
+  # 输出定义
+  output:
+    type: "object"
+    description: "连接测试结果"
+    structure:
+      connected:
+        type: "boolean"
+        description: "是否连接成功"
+      window_found:
+        type: "boolean"
+        description: "是否找到微信窗口"
+      window_title:
+        type: "string"
+        description: "找到的微信窗口标题"
+      search_success:
+        type: "boolean"
+        description: "搜索功能是否正常"
+      timestamp:
+        type: "string"
+        description: "测试时间"
+      error_message:
+        type: "string"
+        description: "错误信息（仅当失败时）"
+    example:
+      connected: true
+      window_found: true
+      window_title: "微信"
+      search_success: true
+      timestamp: "2026-03-30 14:35:20"
+      error_message: ""
+
+  # 配置要求
+  configuration:
+    required_files:
+      - "config/config.yaml"
+    required_settings:
+      - "wechat.window_title"
+    environment_variables: []
+
+  # 错误处理
+  error_handling:
+    common_errors:
+      - error_code: "WINDOW_NOT_FOUND"
+        description: "未找到微信窗口"
+        cause: "微信PC客户端未打开"
+        solution: "请打开微信PC客户端并登录"
+      - error_code: "WINDOW_MINIMIZED"
+        description: "微信窗口最小化"
+        cause: "微信窗口被最小化"
+        solution: "恢复微信窗口"
+      - error_code: "SEARCH_FAILED"
+        description: "搜索功能失败"
+        cause: "搜索快捷键无效或搜索框无法定位"
+        solution: "检查微信版本，尝试手动按Ctrl+F搜索"
+
+  # 使用示例
+  examples:
+    - name: "基础连接测试"
+      description: "测试微信窗口是否可访问"
+      input:
+        test_contact: "测试"
+      output:
+        connected: true
+        window_found: true
+        window_title: "微信"
+        search_success: true
+        timestamp: "2026-03-30 14:35:20"
+        error_message: ""
+
+    - name: "窗口未找到测试"
+      description: "微信未打开时的测试"
+      input: {}
+      output:
+        connected: false
+        window_found: false
+        window_title: ""
+        search_success: false
+        timestamp: "2026-03-30 14:40:15"
+        error_message: "未找到微信窗口: 微信"
+
+  # 技能实现
+  implementation:
+    entry_point: "core.wechat_controller.WeChatController.test_connection"
+    file_path: "core/wechat_controller.py"
+    class_name: "WeChatController"
+    method_name: "test_connection"
+    method_signature: "test_connection() -> bool"
+
+    # 内部工作流程
+    workflow:
+      - step: 1
+        action: "查找微信窗口"
+        description: "搜索标题包含'微信'或'WeChat'的窗口"
+      - step: 2
+        action: "激活窗口"
+        description: "激活找到的微信窗口，如果最小化则恢复"
+      - step: 3
+        action: "测试搜索功能"
+        description: "尝试搜索测试联系人（可选）"
+      - step: 4
+        action: "返回结果"
+        description: "综合评估连接状态"
+
+    # 性能指标
+    performance:
+      estimated_time: "3-8秒"
+      success_rate: ">98% (当微信正常运行)"
+      dependencies: ["微信PC客户端"]
+
+  # 测试用例
+  test_cases:
+    - name: "正常连接测试"
+      input: {}
+      expected_output:
+        connected: true
+        window_found: true
+      prerequisites:
+        - "微信已打开并登录"
+
+    - name: "微信未打开测试"
+      input: {}
+      expected_output:
+        connected: false
+        window_found: false
+      prerequisites:
+        - "微信未打开"
+
+  # 技能依赖
+  dependencies:
+    python_packages:
+      - "pyautogui>=0.9.53"
+      - "pygetwindow>=0.0.1"
+    system_requirements:
+      - "Windows操作系统"
+      - "微信PC客户端"
+
+  # 使用场景
+  use_cases:
+    - "部署环境验证"
+    - "故障排查"
+    - "定期健康检查"
+    - "服务启动前预检"
+
+  # 最佳实践
+  best_practices:
+    - "在服务启动前执行连接测试"
+    - "定期执行健康检查（如每小时）"
+    - "失败时记录详细日志"
+    - "结合监控系统告警"
+
+  # 技能版本历史
+  version_history:
+    - version: "1.0.0"
+      date: "2026-03-30"
+      changes: "初始版本"
+      author: "微信提醒项目团队"

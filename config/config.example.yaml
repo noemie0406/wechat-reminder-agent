@@ -1,0 +1,82 @@
+# ============================================================
+# 微信定时吃药提醒 Agent - 配置文件示例
+# 使用方法：复制本文件为 config.yaml，按照注释填写你的实际信息
+#   cp config/config.example.yaml config/config.yaml
+# ============================================================
+
+# ---- 应用设置 ----
+app:
+  command_check_interval: 5     # 轮询指令间隔（秒）
+  log_level: INFO               # 日志级别：DEBUG / INFO / WARNING
+  retry_attempts: 3             # 失败重试次数
+  retry_delay: 5                # 重试间隔（秒）
+  screenshot_on_error: true     # 出错时自动截图，便于排查问题
+
+# ---- 天气设置 ----
+weather:
+  city: 上海                    # 填写你所在城市，如：北京、广州、深圳
+
+# ---- 联系人设置 ----
+# 可配置多个联系人，每个联系人独立设置药品和时间
+contacts:
+  父亲:                         # 联系人标识（可自定义，与下方 wechat_name 对应）
+    wechat_name: 爸爸            # 微信里搜索/显示的名称（需与微信通讯录完全一致）
+    birthday: "05-14"           # 生日，格式 MM-DD，用于生日祝福
+    medicines:
+      morning:                  # 早上提醒
+        name: 二甲双胍           # 药品名
+        dosage: 一粒             # 剂量
+        enabled: true           # 是否启用此时段提醒
+      noon:                     # 中午提醒
+        name: 二甲双胍
+        dosage: 一粒
+        enabled: true
+      evening:                  # 晚上提醒
+        name: 二甲双胍
+        dosage: 一粒
+        enabled: true
+
+  母亲:
+    wechat_name: 妈妈
+    birthday: "03-05"
+    medicines:
+      morning:
+        name: 猴头菌片
+        dosage: 两粒
+        enabled: true
+      noon:
+        name: 猴头菌片
+        dosage: 两粒
+        enabled: true
+      evening:
+        name: 猴头菌片
+        dosage: 两粒
+        enabled: true
+
+# ---- 消息模板 ----
+messages:
+  # 可用变量：{name} 联系人名，{medicine} 药品名，{dosage} 剂量
+  medicine_template: "亲爱的{name}，该吃药了～记得吃{medicine} {dosage}哦！"
+  # 可用变量：{name} 联系人名
+  birthday_template: "亲爱的{name}，生日快乐，永远爱你的女儿～"
+
+# ---- 提醒时间表 ----
+schedule:
+  medicine:
+    enabled: true
+    reminders:
+      - name: morning
+        time: "08:00"
+      - name: noon
+        time: "11:30"
+      - name: evening
+        time: "17:30"
+  birthday:
+    enabled: true
+    check_time: "02:00"         # 每天几点检查是否有今日生日
+
+# ---- 微信设置 ----
+wechat:
+  window_title: 微信            # 微信窗口标题（一般不需要修改）
+  search_icon: assets/search_icon.png
+  chat_input: assets/chat_input.png

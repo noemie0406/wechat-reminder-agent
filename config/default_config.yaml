@@ -1,0 +1,74 @@
+# 微信定时消息提醒配置
+# 复制此文件为 config.yaml 并修改相应配置
+
+# 微信配置
+wechat:
+  window_title: "微信"  # 微信窗口标题
+  search_icon: "assets/search_icon.png"  # 搜索图标截图
+  chat_input: "assets/chat_input.png"    # 聊天输入框截图
+
+# 联系人配置
+contacts:
+  爸爸:
+    wechat_name: "爸爸"  # 微信中的显示名称
+    birthday: "05-14"   # 月-日格式，每年5月14日
+    medicines:
+      morning:
+        name: "二甲双胍"
+        dosage: "一粒"
+        enabled: true
+      noon:
+        name: "二甲双胍"
+        dosage: "一粒"
+        enabled: true
+      evening:
+        name: "二甲双胍"
+        dosage: "一粒"
+        enabled: true
+
+  妈妈:
+    wechat_name: "妈妈"
+    birthday: "03-05"   # 月-日格式，每年3月5日
+    medicines:
+      morning:
+        name: "猴头菌片"
+        dosage: "两粒"
+        enabled: true
+      noon:
+        name: "猴头菌片"
+        dosage: "两粒"
+        enabled: true
+      evening:
+        name: "猴头菌片"
+        dosage: "两粒"
+        enabled: true
+
+# 定时提醒配置
+schedule:
+  medicine:
+    enabled: false  # 初始状态，通过指令启用
+    reminders:
+      - time: "08:00"
+        name: "morning"
+      - time: "11:30"
+        name: "noon"
+      - time: "17:30"
+        name: "evening"
+
+  birthday:
+    enabled: false  # 初始状态，通过指令启用
+    # 生日提醒时间（每天检查，如果匹配日期则发送）
+    check_time: "02:00"
+
+# 消息模板
+messages:
+  medicine_template: "亲爱的{name}，该吃药了～记得吃{medicine} {dosage}哦！"
+  birthday_template: "亲爱的{name}，生日快乐，永远爱你的女儿～"
+
+# 应用设置
+app:
+  log_level: "INFO"
+  screenshot_on_error: true
+  retry_attempts: 3
+  retry_delay: 5
+  command_check_interval: 5  # 检查命令文件间隔（秒）

@@ -1,0 +1,265 @@
+# 生成吃药提醒消息技能
+# 技能ID: message.generate_medicine
+
+skill:
+  # 基础信息
+  name: "生成吃药提醒消息"
+  id: "message.generate_medicine"
+  version: "1.0.0"
+  description: "根据联系人配置和药物信息生成个性化的吃药提醒消息"
+  category: "message_generation"
+
+  # 技能标签
+  tags:
+    - "消息生成"
+    - "吃药提醒"
+    - "模板渲染"
+    - "个性化"
+
+  # 输入参数定义
+  input_parameters:
+    - name: "contact_name"
+      type: "string"
+      description: "联系人名称（如'爸爸'、'妈妈'）"
+      required: true
+      example: "爸爸"
+      validation:
+        allowed_values: ["爸爸", "妈妈"]
+        case_sensitive: true
+
+    - name: "schedule_name"
+      type: "string"
+      description: "时间名称（morning/noon/evening）"
+      required: true
+      example: "morning"
+      validation:
+        allowed_values: ["morning", "noon", "evening"]
+        case_sensitive: true
+
+  # 输出定义
+  output:
+    type: "object"
+    description: "消息生成结果"
+    structure:
+      success:
+        type: "boolean"
+        description: "是否生成成功"
+      contact_name:
+        type: "string"
+        description: "联系人名称"
+      schedule_name:
+        type: "string"
+        description: "时间名称"
+      display_name:
+        type: "string"
+        description: "时间显示名称（如'早上'、'中午'、'晚上'）"
+      medicine_name:
+        type: "string"
+        description: "药物名称"
+      dosage:
+        type: "string"
+        description: "剂量"
+      message:
+        type: "string"
+        description: "生成的完整消息"
+      enabled:
+        type: "boolean"
+        description: "该提醒是否启用"
+      timestamp:
+        type: "string"
+        description: "生成时间"
+      error_message:
+        type: "string"
+        description: "错误信息（仅当失败时）"
+    example:
+      success: true
+      contact_name: "爸爸"
+      schedule_name: "morning"
+      display_name: "早上"
+      medicine_name: "二甲双胍"
+      dosage: "一粒"
+      message: "亲爱的爸爸，该吃药了～记得吃二甲双胍一粒哦！"
+      enabled: true
+      timestamp: "2026-03-30 08:00:00"
+      error_message: ""
+
+  # 配置要求
+  configuration:
+    required_files:
+      - "config/config.yaml"
+    required_settings:
+      - "contacts.{contact_name}.medicines.{schedule_name}"
+      - "messages.medicine_template"
+    template_example: |
+      messages:
+        medicine_template: "亲爱的{name}，该吃药了～记得吃{medicine} {dosage}哦！"
+
+  # 错误处理
+  error_handling:
+    common_errors:
+      - error_code: "CONTACT_NOT_FOUND"
+        description: "联系人不存在"
+        cause: "配置文件中未找到指定联系人"
+        solution: "检查config.yaml中的contacts配置"
+      - error_code: "MEDICINE_NOT_CONFIGURED"
+        description: "药物未配置"
+        cause: "该联系人该时间的药物配置缺失"
+        solution: "在联系人配置中添加medicines.{schedule_name}部分"
+      - error_code: "MEDICINE_DISABLED"
+        description: "药物提醒已禁用"
+        cause: "该药物提醒配置中enabled: false"
+        solution: "将enabled设置为true或跳过该提醒"
+      - error_code: "TEMPLATE_MISSING"
+        description: "消息模板缺失"
+        cause: "messages.medicine_template未配置"
+        solution: "在config.yaml中添加medicine_template"
+
+  # 使用示例
+  examples:
+    - name: "生成早上吃药提醒"
+      description: "为爸爸生成早上吃药提醒消息"
+      input:
+        contact_name: "爸爸"
+        schedule_name: "morning"
+      output:
+        success: true
+        contact_name: "爸爸"
+        schedule_name: "morning"
+        display_name: "早上"
+        medicine_name: "二甲双胍"
+        dosage: "一粒"
+        message: "亲爱的爸爸，该吃药了～记得吃二甲双胍一粒哦！"
+        enabled: true
+        timestamp: "2026-03-30 08:00:00"
+        error_message: ""
+
+    - name: "生成晚上吃药提醒"
+      description: "为妈妈生成晚上吃药提醒消息"
+      input:
+        contact_name: "妈妈"
+        schedule_name: "evening"
+      output:
+        success: true
+        contact_name: "妈妈"
+        schedule_name: "evening"
+        display_name: "晚上"
+        medicine_name: "猴头菌片"
+        dosage: "两粒"
+        message: "亲爱的妈妈，该吃药了～记得吃猴头菌片两粒哦！"
+        enabled: true
+        timestamp: "2026-03-30 17:30:00"
+        error_message: ""
+
+  # 技能实现
+  implementation:
+    entry_point: "core.message_generator.MessageGenerator.generate_medicine_message"
+    file_path: "core/message_generator.py"
+    class_name: "MessageGenerator"
+    method_name: "generate_medicine_message"
+    method_signature: "generate_medicine_message(contact_name: str, schedule_name: str) -> str"
+
+    # 内部工作流程
+    workflow:
+      - step: 1
+        action: "加载配置"
+        description: "获取联系人和药物配置"
+      - step: 2
+        action: "验证配置"
+        description: "检查药物是否配置并启用"
+      - step: 3
+        action: "获取模板"
+        description: "读取消息模板"
+      - step: 4
+        action: "渲染消息"
+        description: "将变量替换到模板中"
+      - step: 5
+        action: "返回结果"
+        description: "返回生成的消息和元数据"
+
+    # 模板变量
+    template_variables:
+      - variable: "{name}"
+        description: "联系人名称"
+        source: "contact_name参数"
+      - variable: "{medicine}"
+        description: "药物名称"
+        source: "contacts.{contact_name}.medicines.{schedule_name}.name"
+      - variable: "{dosage}"
+        description: "药物剂量"
+        source: "contacts.{contact_name}.medicines.{schedule_name}.dosage"
+
+    # 性能指标
+    performance:
+      execution_time: "< 100毫秒"
+      memory_usage: "极低"
+      cacheable: true
+      stateless: true
+
+  # 测试用例
+  test_cases:
+    - name: "正常生成测试"
+      input:
+        contact_name: "爸爸"
+        schedule_name: "morning"
+      expected_output:
+        success: true
+        message: "亲爱的爸爸，该吃药了～记得吃二甲双胍一粒哦！"
+      prerequisites:
+        - "配置文件正确"
+
+    - name: "药物禁用测试"
+      input:
+        contact_name: "爸爸"
+        schedule_name: "noon"
+      expected_output:
+        success: false
+        message: ""
+        enabled: false
+      prerequisites:
+        - "该药物配置enabled: false"
+
+  # 技能依赖
+  dependencies:
+    python_packages:
+      - "pyyaml (通过config_loader)"
+    configuration:
+      - "config/config.yaml"
+      - "正确的联系人配置"
+
+  # 扩展点
+  extensions:
+    custom_templates:
+      description: "支持自定义消息模板"
+      example: |
+        messages:
+          medicine_template: "提醒{name}：时间到了，请服用{medicine} {dosage}。"
+    additional_variables:
+      description: "支持额外的模板变量"
+      example: |
+        messages:
+          medicine_template: "亲爱的{name}，{time}好！该吃{medicine} {dosage}了。"
+
+  # 集成使用
+  integration:
+    used_by:
+      - "定时调度器"
+      - "手动提醒发送"
+      - "测试工具"
+    input_sources:
+      - "配置文件"
+      - "API调用"
+      - "命令行参数"
+
+  # 最佳实践
+  best_practices:
+    - "使用有意义的模板变量名"
+    - "模板中避免复杂逻辑"
+    - "提供默认模板"
+    - "验证模板变量是否存在"
+
+  # 技能版本历史
+  version_history:
+    - version: "1.0.0"
+      date: "2026-03-30"
+      changes: "初始版本"
+      author: "微信提醒项目团队"

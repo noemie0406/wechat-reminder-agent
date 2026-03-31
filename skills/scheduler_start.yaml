@@ -1,0 +1,228 @@
+# 启动定时调度器技能
+# 技能ID: scheduler.start
+
+skill:
+  # 基础信息
+  name: "启动定时调度器"
+  id: "scheduler.start"
+  version: "1.0.0"
+  description: "启动定时任务调度器，开始执行配置的定时提醒任务"
+  category: "scheduling"
+
+  # 技能标签
+  tags:
+    - "定时任务"
+    - "调度器"
+    - "后台服务"
+    - "schedule库"
+
+  # 输入参数定义
+  input_parameters:
+    - name: "auto_reload_config"
+      type: "boolean"
+      description: "是否自动重新加载配置变化"
+      required: false
+      default: true
+      example: true
+
+  # 输出定义
+  output:
+    type: "object"
+    description: "调度器启动结果"
+    structure:
+      started:
+        type: "boolean"
+        description: "是否启动成功"
+      scheduler_thread:
+        type: "boolean"
+        description: "调度器线程是否已启动"
+      total_jobs:
+        type: "integer"
+        description: "已加载的定时任务数量"
+      enabled_jobs:
+        type: "object"
+        description: "启用的任务类型"
+        structure:
+          medicine:
+            type: "boolean"
+            description: "吃药提醒是否启用"
+          birthday:
+            type: "boolean"
+            description: "生日提醒是否启用"
+      timestamp:
+        type: "string"
+        description: "启动时间"
+      error_message:
+        type: "string"
+        description: "错误信息（仅当失败时）"
+    example:
+      started: true
+      scheduler_thread: true
+      total_jobs: 4
+      enabled_jobs:
+        medicine: true
+        birthday: true
+      timestamp: "2026-03-30 14:30:34"
+      error_message: ""
+
+  # 配置要求
+  configuration:
+    required_files:
+      - "config/config.yaml"
+    required_settings:
+      - "schedule.medicine.reminders"
+      - "schedule.birthday.check_time"
+    environment_variables: []
+
+  # 错误处理
+  error_handling:
+    common_errors:
+      - error_code: "ALREADY_RUNNING"
+        description: "调度器已在运行"
+        cause: "重复调用start方法"
+        solution: "检查调度器状态，避免重复启动"
+      - error_code: "CONFIG_INVALID"
+        description: "配置无效"
+        cause: "配置文件格式错误或缺少必要字段"
+        solution: "检查config.yaml配置文件"
+      - error_code: "THREAD_START_FAILED"
+        description: "线程启动失败"
+        cause: "系统资源不足或权限问题"
+        solution: "检查系统资源，以管理员权限运行"
+
+  # 使用示例
+  examples:
+    - name: "正常启动调度器"
+      description: "启动包含所有定时任务的调度器"
+      input:
+        auto_reload_config: true
+      output:
+        started: true
+        scheduler_thread: true
+        total_jobs: 4
+        enabled_jobs:
+          medicine: true
+          birthday: true
+        timestamp: "2026-03-30 14:30:34"
+        error_message: ""
+
+    - name: "仅启动吃药提醒"
+      description: "当生日提醒禁用时启动调度器"
+      input:
+        auto_reload_config: false
+      output:
+        started: true
+        scheduler_thread: true
+        total_jobs: 3
+        enabled_jobs:
+          medicine: true
+          birthday: false
+        timestamp: "2026-03-30 14:35:20"
+        error_message: ""
+
+  # 技能实现
+  implementation:
+    entry_point: "core.scheduler.ReminderScheduler.start"
+    file_path: "core/scheduler.py"
+    class_name: "ReminderScheduler"
+    method_name: "start"
+    method_signature: "start() -> None"
+
+    # 内部工作流程
+    workflow:
+      - step: 1
+        action: "检查运行状态"
+        description: "确保调度器未在运行"
+      - step: 2
+        action: "初始化调度器"
+        description: "根据配置添加定时任务"
+      - step: 3
+        action: "启动后台线程"
+        description: "启动调度器主循环线程"
+      - step: 4
+        action: "记录启动信息"
+        description: "记录日志和状态"
+
+    # 定时任务类型
+    job_types:
+      - type: "medicine_reminder"
+        description: "吃药提醒"
+        schedule: "每天固定时间执行"
+        config_path: "schedule.medicine.reminders"
+      - type: "birthday_check"
+        description: "生日检查"
+        schedule: "每天固定时间检查"
+        config_path: "schedule.birthday"
+
+    # 性能指标
+    performance:
+      startup_time: "< 2秒"
+      memory_usage: "低（后台线程）"
+      thread_count: 1
+      dependencies: ["schedule库", "配置加载"]
+
+  # 测试用例
+  test_cases:
+    - name: "正常启动测试"
+      input:
+        auto_reload_config: true
+      expected_output:
+        started: true
+        scheduler_thread: true
+      prerequisites:
+        - "配置文件有效"
+        - "调度器未运行"
+
+    - name: "重复启动测试"
+      input: {}
+      expected_output:
+        started: false
+        scheduler_thread: true
+      prerequisites:
+        - "调度器已在运行"
+
+  # 技能依赖
+  dependencies:
+    python_packages:
+      - "schedule>=1.2.0"
+      - "config_loader模块"
+      - "wechat_controller模块"
+    system_requirements:
+      - "系统时间准确"
+      - "足够的系统资源"
+
+  # 集成点
+  integration:
+    with_services:
+      - "微信提醒服务"
+    triggers:
+      - "服务启动时"
+    notifications:
+      - "启动成功日志"
+      - "失败告警"
+
+  # 监控指标
+  monitoring:
+    metrics:
+      - "调度器运行状态"
+      - "定时任务执行次数"
+      - "任务执行成功率"
+      - "下一次执行时间"
+    alerts:
+      - "调度器停止运行"
+      - "连续任务失败"
+      - "配置重载失败"
+
+  # 最佳实践
+  best_practices:
+    - "在服务启动时调用一次"
+    - "结合健康检查监控"
+    - "配置合理的日志级别"
+    - "处理优雅关闭"
+
+  # 技能版本历史
+  version_history:
+    - version: "1.0.0"
+      date: "2026-03-30"
+      changes: "初始版本"
+      author: "微信提醒项目团队"

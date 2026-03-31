@@ -1,0 +1,116 @@
+# 微信自动化技能规范
+# 用于腾讯QCLAW平台的技能包规范
+
+# 技能包元数据
+skill_package:
+  name: "wechat-reminder-automation"
+  version: "1.0.0"
+  description: "基于PyAutoGUI的微信PC客户端自动化技能包，支持定时提醒、消息发送等功能"
+  author: "微信提醒项目团队"
+  license: "MIT"
+  created_date: "2026-03-30"
+
+  # 依赖要求
+  requirements:
+    python: ">=3.8"
+    os: ["Windows"]  # 仅支持Windows系统
+    dependencies:
+      - pyautogui>=0.9.53
+      - schedule>=1.2.0
+      - pyyaml>=6.0
+      - python-dotenv>=1.0.0
+      - pillow>=10.0.0
+      - pynput>=1.7.6
+      - pywin32>=306
+      - watchdog>=3.0.0
+      - python-dateutil>=2.8.2
+      - pyperclip>=1.8.2
+
+# 技能定义格式
+skill_template:
+  # 基础信息
+  name: "技能名称"
+  id: "技能唯一标识符"
+  version: "1.0.0"
+  description: "技能详细描述"
+
+  # 分类标签
+  categories:
+    - "微信自动化"
+    - "定时任务"
+    - "消息发送"
+
+  # 输入参数定义
+  input_parameters:
+    - name: "参数名称"
+      type: "string|number|boolean|array|object"
+      description: "参数描述"
+      required: true|false
+      default: "默认值"
+      example: "示例值"
+
+  # 输出定义
+  output:
+    type: "string|number|boolean|array|object"
+    description: "输出描述"
+    example: "输出示例"
+
+  # 配置要求
+  configuration:
+    required_files:
+      - "config/config.yaml"
+    optional_files:
+      - "assets/chat_input.png"
+      - "assets/search_icon.png"
+    environment_variables: []
+
+  # 错误处理
+  error_handling:
+    retry_policy: "max_retries: 3, retry_delay: 5"
+    error_codes:
+      - code: "WINDOW_NOT_FOUND"
+        description: "未找到微信窗口"
+        suggestion: "请确保微信PC客户端已打开"
+      - code: "CONTACT_NOT_FOUND"
+        description: "未找到联系人"
+        suggestion: "检查联系人配置或微信名称"
+
+  # 使用示例
+  examples:
+    - name: "基础使用"
+      input: "参数示例"
+      output: "输出示例"
+    - name: "高级使用"
+      input: "复杂参数示例"
+      output: "复杂输出示例"
+
+  # 技能实现
+  implementation:
+    entry_point: "模块名.类名.方法名"
+    file_path: "core/wechat_controller.py"
+    class_name: "WeChatController"
+    method_name: "send_message"
+
+# 预定义技能类别
+skill_categories:
+  wechat_control:
+    name: "微信控制"
+    description: "控制微信PC客户端的底层操作"
+  scheduling:
+    name: "定时调度"
+    description: "管理定时任务和计划执行"
+  message_generation:
+    name: "消息生成"
+    description: "生成各种类型的提醒消息"
+  medication_management:
+    name: "药物管理"
+    description: "管理药物信息和提醒配置"
+  configuration:
+    name: "配置管理"
+    description: "管理应用程序配置"
+  service_control:
+    name: "服务控制"
+    description: "控制后台服务的运行状态"
+  file_monitoring:
+    name: "文件监控"
+    description: "监控文件变化并执行相应操作"

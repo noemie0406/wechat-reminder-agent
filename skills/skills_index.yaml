@@ -1,0 +1,222 @@
+# 微信自动化技能索引
+# 用于腾讯QCLAW平台的技能清单
+
+skills:
+  # 微信控制技能
+  wechat_send_message:
+    name: "微信发送消息"
+    id: "wechat.send_message"
+    category: "wechat_control"
+    file: "skills/wechat_send_message.yaml"
+    description: "发送消息给微信联系人"
+    status: "stable"
+
+  wechat_test_connection:
+    name: "微信连接测试"
+    id: "wechat.test_connection"
+    category: "wechat_control"
+    file: "skills/wechat_test_connection.yaml"
+    description: "测试微信客户端连接状态"
+    status: "stable"
+
+  wechat_search_contact:
+    name: "微信搜索联系人"
+    id: "wechat.search_contact"
+    category: "wechat_control"
+    file: "skills/wechat_search_contact.yaml"
+    description: "搜索并打开微信联系人聊天窗口"
+    status: "stable"
+
+  # 定时调度技能
+  scheduler_start:
+    name: "启动定时调度器"
+    id: "scheduler.start"
+    category: "scheduling"
+    file: "skills/scheduler_start.yaml"
+    description: "启动定时任务调度器"
+    status: "stable"
+
+  scheduler_stop:
+    name: "停止定时调度器"
+    id: "scheduler.stop"
+    category: "scheduling"
+    file: "skills/scheduler_stop.yaml"
+    description: "停止定时任务调度器"
+    status: "stable"
+
+  scheduler_add_medicine_job:
+    name: "添加吃药提醒任务"
+    id: "scheduler.add_medicine_job"
+    category: "scheduling"
+    file: "skills/scheduler_add_medicine_job.yaml"
+    description: "添加吃药提醒定时任务"
+    status: "stable"
+
+  scheduler_add_birthday_job:
+    name: "添加生日提醒任务"
+    id: "scheduler.add_birthday_job"
+    category: "scheduling"
+    file: "skills/scheduler_add_birthday_job.yaml"
+    description: "添加生日检查定时任务"
+    status: "stable"
+
+  scheduler_get_next_runs:
+    name: "获取下次运行时间"
+    id: "scheduler.get_next_runs"
+    category: "scheduling"
+    file: "skills/scheduler_get_next_runs.yaml"
+    description: "获取定时任务的下次执行时间"
+    status: "stable"
+
+  # 消息生成技能
+  message_generate_medicine:
+    name: "生成吃药提醒消息"
+    id: "message.generate_medicine"
+    category: "message_generation"
+    file: "skills/message_generate_medicine.yaml"
+    description: "根据配置生成吃药提醒消息"
+    status: "stable"
+
+  message_generate_birthday:
+    name: "生成生日祝福消息"
+    id: "message.generate_birthday"
+    category: "message_generation"
+    file: "skills/message_generate_birthday.yaml"
+    description: "根据配置生成生日祝福消息"
+    status: "stable"
+
+  message_get_all_medicine:
+    name: "获取所有吃药提醒消息"
+    id: "message.get_all_medicine"
+    category: "message_generation"
+    file: "skills/message_get_all_medicine.yaml"
+    description: "获取所有联系人的吃药提醒消息"
+    status: "stable"
+
+  # 药物管理技能
+  medication_get_info:
+    name: "获取药物信息"
+    id: "medication.get_info"
+    category: "medication_management"
+    file: "skills/medication_get_info.yaml"
+    description: "获取联系人的药物配置信息"
+    status: "stable"
+
+  medication_check_enabled:
+    name: "检查药物提醒启用状态"
+    id: "medication.check_enabled"
+    category: "medication_management"
+    file: "skills/medication_check_enabled.yaml"
+    description: "检查药物提醒是否启用"
+    status: "stable"
+
+  medication_get_today_birthdays:
+    name: "获取今天生日的联系人"
+    id: "medication.get_today_birthdays"
+    category: "medication_management"
+    file: "skills/medication_get_today_birthdays.yaml"
+    description: "获取今天过生日的联系人列表"
+    status: "stable"
+
+  # 配置管理技能
+  config_load:
+    name: "加载配置文件"
+    id: "config.load"
+    category: "configuration"
+    file: "skills/config_load.yaml"
+    description: "加载和验证配置文件"
+    status: "stable"
+
+  config_save:
+    name: "保存配置文件"
+    id: "config.save"
+    category: "configuration"
+    file: "skills/config_save.yaml"
+    description: "保存当前配置到文件"
+    status: "stable"
+
+  config_get_contact:
+    name: "获取联系人配置"
+    id: "config.get_contact"
+    category: "configuration"
+    file: "skills/config_get_contact.yaml"
+    description: "获取指定联系人的配置信息"
+    status: "stable"
+
+  config_update_section:
+    name: "更新配置部分"
+    id: "config.update_section"
+    category: "configuration"
+    file: "skills/config_update_section.yaml"
+    description: "更新配置文件的特定部分"
+    status: "stable"
+
+  # 服务控制技能
+  service_start:
+    name: "启动微信提醒服务"
+    id: "service.start"
+    category: "service_control"
+    file: "skills/service_start.yaml"
+    description: "启动微信提醒后台服务"
+    status: "stable"
+
+  service_stop:
+    name: "停止微信提醒服务"
+    id: "service.stop"
+    category: "service_control"
+    file: "skills/service_stop.yaml"
+    description: "停止微信提醒后台服务"
+    status: "stable"
+
+  service_status:
+    name: "获取服务状态"
+    id: "service.status"
+    category: "service_control"
+    file: "skills/service_status.yaml"
+    description: "获取微信提醒服务的运行状态"
+    status: "stable"
+
+  # 文件监控技能
+  file_monitor_commands:
+    name: "监控命令文件"
+    id: "file.monitor_commands"
+    category: "file_monitoring"
+    file: "skills/file_monitor_commands.yaml"
+    description: "监控命令文件变化并执行命令"
+    status: "stable"
+
+  file_process_commands:
+    name: "处理命令文件"
+    id: "file.process_commands"
+    category: "file_monitoring"
+    file: "skills/file_process_commands.yaml"
+    description: "处理命令文件中的命令"
+    status: "stable"
+
+# 技能包信息
+package_info:
+  total_skills: 24
+  categories_count: 7
+  last_updated: "2026-03-30"
+  version: "1.0.0"
+
+# 安装和部署说明
+deployment:
+  prerequisites:
+    - "Windows操作系统"
+    - "Python 3.8+"
+    - "微信PC客户端已安装并登录"
+    - "必要的Python依赖包"
+
+  installation_steps:
+    - "安装Python依赖: pip install -r requirements.txt"
+    - "配置config/config.yaml文件"
+    - "放置必要的资产文件（如图片）"
+    - "运行技能测试"
+
+  quick_start:
+    - "导入技能包"
+    - "加载配置"
+    - "测试微信连接"
+    - "发送测试消息"
+    - "启动定时服务"

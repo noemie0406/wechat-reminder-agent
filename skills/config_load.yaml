@@ -1,0 +1,298 @@
+# 加载配置文件技能
+# 技能ID: config.load
+
+skill:
+  # 基础信息
+  name: "加载配置文件"
+  id: "config.load"
+  version: "1.0.0"
+  description: "加载和验证微信提醒服务的配置文件，支持自动创建默认配置"
+  category: "configuration"
+
+  # 技能标签
+  tags:
+    - "配置管理"
+    - "文件加载"
+    - "验证"
+    - "YAML"
+
+  # 输入参数定义
+  input_parameters:
+    - name: "config_dir"
+      type: "string"
+      description: "配置文件目录路径"
+      required: false
+      default: "config"
+      example: "config"
+      validation:
+        pattern: "^[a-zA-Z0-9_\\-/\\\\\\.]+$"
+
+    - name: "config_file"
+      type: "string"
+      description: "配置文件名（相对config_dir）"
+      required: false
+      default: "config.yaml"
+      example: "config.yaml"
+      validation:
+        pattern: "^[a-zA-Z0-9_\\-\\.]+\\.(yaml|yml)$"
+
+    - name: "create_default"
+      type: "boolean"
+      description: "是否在配置文件不存在时创建默认配置"
+      required: false
+      default: true
+      example: true
+
+  # 输出定义
+  output:
+    type: "object"
+    description: "配置加载结果"
+    structure:
+      loaded:
+        type: "boolean"
+        description: "是否加载成功"
+      config_file:
+        type: "string"
+        description: "实际加载的配置文件路径"
+      config_exists:
+        type: "boolean"
+        description: "配置文件是否存在（加载前）"
+      created_default:
+        type: "boolean"
+        description: "是否创建了默认配置"
+      config_sections:
+        type: "array"
+        description: "加载的配置部分列表"
+        items:
+          type: "string"
+      validation_passed:
+        type: "boolean"
+        description: "配置验证是否通过"
+      timestamp:
+        type: "string"
+        description: "加载时间"
+      error_message:
+        type: "string"
+        description: "错误信息（仅当失败时）"
+    example:
+      loaded: true
+      config_file: "config/config.yaml"
+      config_exists: true
+      created_default: false
+      config_sections: ["app", "contacts", "messages", "schedule", "wechat"]
+      validation_passed: true
+      timestamp: "2026-03-30 14:30:34"
+      error_message: ""
+
+  # 配置要求
+  configuration:
+    file_structure: |
+      config/
+      ├── config.yaml          # 用户配置文件
+      └── default_config.yaml  # 默认配置文件（可选）
+    required_sections:
+      - "wechat"
+      - "contacts"
+      - "schedule"
+      - "messages"
+      - "app"
+
+  # 错误处理
+  error_handling:
+    common_errors:
+      - error_code: "FILE_NOT_FOUND"
+        description: "配置文件未找到"
+        cause: "配置文件不存在且无法创建默认配置"
+        solution: "提供默认配置文件或设置create_default: true"
+      - error_code: "YAML_SYNTAX_ERROR"
+        description: "YAML语法错误"
+        cause: "配置文件格式不正确"
+        solution: "检查YAML语法，使用YAML验证工具"
+      - error_code: "MISSING_SECTION"
+        description: "缺少必要配置部分"
+        cause: "配置文件中缺少必需的部分"
+        solution: "确保包含所有required_sections"
+      - error_code: "CONTACT_MISSING"
+        description: "缺少必要联系人"
+        cause: "配置中必须包含爸爸和妈妈的联系人"
+        solution: "在contacts部分添加爸爸和妈妈的配置"
+
+  # 使用示例
+  examples:
+    - name: "正常加载配置"
+      description: "加载已存在的配置文件"
+      input:
+        config_dir: "config"
+        config_file: "config.yaml"
+        create_default: false
+      output:
+        loaded: true
+        config_file: "config/config.yaml"
+        config_exists: true
+        created_default: false
+        config_sections: ["app", "contacts", "messages", "schedule", "wechat"]
+        validation_passed: true
+        timestamp: "2026-03-30 14:30:34"
+        error_message: ""
+
+    - name: "创建默认配置"
+      description: "配置文件不存在时创建默认配置"
+      input:
+        config_dir: "config"
+        config_file: "config.yaml"
+        create_default: true
+      output:
+        loaded: true
+        config_file: "config/config.yaml"
+        config_exists: false
+        created_default: true
+        config_sections: ["app", "contacts", "messages", "schedule", "wechat"]
+        validation_passed: true
+        timestamp: "2026-03-30 14:25:10"
+        error_message: ""
+
+  # 技能实现
+  implementation:
+    entry_point: "config.config_loader.ConfigLoader.load"
+    file_path: "config/config_loader.py"
+    class_name: "ConfigLoader"
+    method_name: "load"
+    method_signature: "load() -> Dict[str, Any]"
+
+    # 内部工作流程
+    workflow:
+      - step: 1
+        action: "检查文件存在性"
+        description: "检查配置文件是否存在"
+      - step: 2
+        action: "创建默认配置（如果需要）"
+        description: "如果文件不存在且create_default为true，复制默认配置"
+      - step: 3
+        action: "加载YAML文件"
+        description: "解析YAML配置文件"
+      - step: 4
+        action: "验证配置结构"
+        description: "检查必需部分和基本格式"
+      - step: 5
+        action: "返回配置"
+        description: "返回加载的配置字典"
+
+    # 配置验证规则
+    validation_rules:
+      - rule: "必需部分存在"
+        sections: ["wechat", "contacts", "schedule", "messages", "app"]
+      - rule: "必需联系人存在"
+        contacts: ["爸爸", "妈妈"]
+      - rule: "微信窗口标题"
+        field: "wechat.window_title"
+        default: "微信"
+      - rule: "时间格式验证"
+        field: "schedule.medicine.reminders[].time"
+        pattern: "^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$"
+
+    # 性能指标
+    performance:
+      execution_time: "< 500毫秒"
+      memory_usage: "取决于配置大小"
+      file_io: "一次读取"
+      cacheable: true
+
+  # 测试用例
+  test_cases:
+    - name: "正常配置文件测试"
+      input:
+        config_dir: "test_config"
+        config_file: "valid_config.yaml"
+      expected_output:
+        loaded: true
+        validation_passed: true
+      prerequisites:
+        - "有效的配置文件"
+
+    - name: "缺失配置文件测试"
+      input:
+        config_dir: "test_config"
+        config_file: "missing.yaml"
+        create_default: false
+      expected_output:
+        loaded: false
+        error_message: "包含'未找到'"
+      prerequisites:
+        - "配置文件不存在"
+
+  # 技能依赖
+  dependencies:
+    python_packages:
+      - "pyyaml>=6.0"
+    file_dependencies:
+      - "default_config.yaml (可选)"
+
+  # 配置模板
+  config_template: |
+    # 微信提醒服务配置文件
+    app:
+      command_check_interval: 5
+      log_level: DEBUG
+      retry_attempts: 3
+      retry_delay: 5
+
+    contacts:
+      爸爸:
+        birthday: "05-14"
+        medicines:
+          morning:
+            name: "二甲双胍"
+            dosage: "一粒"
+            enabled: true
+        wechat_name: "爸爸"
+
+      妈妈:
+        birthday: "03-05"
+        medicines:
+          morning:
+            name: "猴头菌片"
+            dosage: "两粒"
+            enabled: true
+        wechat_name: "妈妈"
+
+    messages:
+      medicine_template: "亲爱的{name}，该吃药了～记得吃{medicine} {dosage}哦！"
+      birthday_template: "亲爱的{name}，生日快乐，永远爱你的女儿～"
+
+    schedule:
+      medicine:
+        enabled: true
+        reminders:
+          - name: morning
+            time: "08:00"
+
+      birthday:
+        enabled: true
+        check_time: "02:00"
+
+    wechat:
+      window_title: "微信"
+
+  # 集成使用
+  integration:
+    used_by:
+      - "所有其他技能"
+      - "服务启动"
+      - "配置管理工具"
+    initialization:
+      description: "应在其他技能之前调用"
+      order: 1
+
+  # 最佳实践
+  best_practices:
+    - "在应用程序启动时加载一次配置"
+    - "使用配置缓存避免重复加载"
+    - "提供详细的验证错误信息"
+    - "支持配置热重载"
+
+  # 技能版本历史
+  version_history:
+    - version: "1.0.0"
+      date: "2026-03-30"
+      changes: "初始版本"
+      author: "微信提醒项目团队"
